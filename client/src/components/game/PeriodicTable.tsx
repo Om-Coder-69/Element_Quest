@@ -129,7 +129,7 @@ export function PeriodicTable() {
                   )}
                 </>
               ) : (
-                 <span className="text-[9px] opacity-20">{layout.number}</span>
+                 <span className="text-[9px] opacity-20">?</span>
               )}
             </motion.div>
           );
