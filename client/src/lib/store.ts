@@ -53,11 +53,9 @@ export const useGameStore = create<GameState>((set, get) => ({
     const { currentElementToPlace, placedElements, addXp, selectNextElement } = get();
     
     if (currentElementToPlace?.number === atomicNumber) {
-      // Correct placement
       set({ placedElements: [...placedElements, atomicNumber] });
-      addXp(20); // Base XP for placement
+      addXp(20);
       
-      // Trigger mini confetti
       confetti({
         particleCount: 30,
         spread: 50,
@@ -72,17 +70,18 @@ export const useGameStore = create<GameState>((set, get) => ({
     return false;
   },
   
-  currentElementToPlace: periodicTableData[0], // Start with first element
+  currentElementToPlace: null,
   selectNextElement: () => {
     const { placedElements } = get();
-    // Simple progression: find first unplaced element in the list
-    const next = periodicTableData.find(e => !placedElements.includes(e.number));
+    const unplaced = periodicTableData.filter(e => !placedElements.includes(e.number));
     
-    // Or random unplaced?
-    // const unplaced = periodicTableData.filter(e => !placedElements.includes(e.number));
-    // const next = unplaced.length > 0 ? unplaced[Math.floor(Math.random() * unplaced.length)] : null;
-    
-    set({ currentElementToPlace: next || null });
+    if (unplaced.length > 0) {
+      // Pick a random unplaced element
+      const next = unplaced[Math.floor(Math.random() * unplaced.length)];
+      set({ currentElementToPlace: next });
+    } else {
+      set({ currentElementToPlace: null });
+    }
   },
   
   gameMode: 'placement',
@@ -91,11 +90,15 @@ export const useGameStore = create<GameState>((set, get) => ({
   viewMode: 'standard',
   setViewMode: (mode) => set({ viewMode: mode }),
   
-  resetGame: () => set({ 
-    xp: 0, 
-    level: 1, 
-    placedElements: [], 
-    currentElementToPlace: periodicTableData[0],
-    viewMode: 'standard'
-  })
+  resetGame: () => {
+    // Initial random element
+    const initial = periodicTableData[Math.floor(Math.random() * periodicTableData.length)];
+    set({ 
+      xp: 0, 
+      level: 1, 
+      placedElements: [], 
+      currentElementToPlace: initial,
+      viewMode: 'standard'
+    });
+  }
 }));

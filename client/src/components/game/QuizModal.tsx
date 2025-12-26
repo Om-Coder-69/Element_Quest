@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '
 import { Button } from '@/components/ui/button';
 import { Trophy, ArrowRight, X } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { cn } from '@/lib/utils';
 
 export function QuizModal() {
   const { gameMode, setGameMode, placedElements, addXp } = useGameStore();
@@ -19,12 +20,8 @@ export function QuizModal() {
   }, [gameMode]);
 
   const generateQuestion = () => {
-    // Only ask about placed/unlocked elements to make it fair, or simple ones
     const availableElements = periodicTableData.filter(e => placedElements.includes(e.number));
-    
-    // Fallback if not enough elements placed: use first 5
     const pool = availableElements.length > 3 ? availableElements : periodicTableData.slice(0, 5);
-    
     const type = Math.random() > 0.5 ? 'symbol' : 'trend';
     
     if (type === 'symbol') {
@@ -36,8 +33,6 @@ export function QuizModal() {
         options: generateOptions(target.symbol, pool.map(e => e.symbol))
       });
     } else {
-      // Trend Question: Atomic Radius
-      // Pick 2 elements
       const e1 = pool[Math.floor(Math.random() * pool.length)];
       let e2 = pool[Math.floor(Math.random() * pool.length)];
       while(e2 === e1) e2 = pool[Math.floor(Math.random() * pool.length)];
@@ -48,7 +43,7 @@ export function QuizModal() {
         type: 'trend',
         text: `Which element has a larger atomic radius?`,
         correctAnswer: answer,
-        options: [e1.name, e2.name]
+        options: [e1.name, e2.name].sort(() => Math.random() - 0.5)
       });
     }
     
@@ -59,7 +54,6 @@ export function QuizModal() {
   const generateOptions = (correct: string, pool: string[]) => {
     const opts = new Set([correct]);
     while(opts.size < 4) {
-      // Add random symbols from full data if needed
       const random = periodicTableData[Math.floor(Math.random() * periodicTableData.length)].symbol;
       opts.add(random);
     }
@@ -67,7 +61,7 @@ export function QuizModal() {
   };
 
   const handleAnswer = (answer: string) => {
-    if (selectedAnswer) return; // Prevent multiple clicks
+    if (selectedAnswer) return;
     setSelectedAnswer(answer);
     
     const correct = answer === question.correctAnswer;

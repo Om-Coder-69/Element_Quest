@@ -10,7 +10,6 @@ export function PeriodicTable() {
   const handleCellClick = (elementNumber: number) => {
     if (gameMode !== 'placement') return;
     
-    // If it's already placed, maybe show details?
     if (placedElements.includes(elementNumber)) {
         return;
     }
@@ -34,7 +33,6 @@ export function PeriodicTable() {
     }
   };
 
-  // Helper to determine background color
   const getCellStyle = (element: typeof periodicTableData[0] | undefined, isPlaced: boolean) => {
     if (!element || !isPlaced) return "bg-white/40 dark:bg-white/5 border-dashed border-black/5 dark:border-white/10 hover:bg-white/60 cursor-pointer";
 
@@ -54,20 +52,10 @@ export function PeriodicTable() {
     }
 
     if (viewMode === 'radius') {
-      // Radius: 30pm to ~250pm
-      const r = element.atomic_radius || 100;
-      // Map 30-250 to color opacity or hue
-      // Let's use blue opacity
-      const opacity = Math.min(Math.max((r - 30) / (250 - 30), 0.1), 1);
-      return `bg-blue-500 text-white border-blue-600`; // Dynamic opacity handled via style
+      return `bg-blue-500 text-white border-blue-600`;
     }
 
     if (viewMode === 'electronegativity') {
-      // EN: 0.7 to 4.0
-      const en = element.electronegativity || 0;
-      // Map to Red (low) -> Green (high)? Or standard Heatmap?
-      // Let's use simple Purple opacity
-      const opacity = Math.min(Math.max((en - 0.7) / (4.0 - 0.7), 0.1), 1);
       return `bg-purple-500 text-white border-purple-600`;
     }
 
@@ -79,13 +67,13 @@ export function PeriodicTable() {
     if (viewMode === 'radius') {
        const r = element.atomic_radius || 100;
        const intensity = Math.min(Math.max((r - 30) / 220, 0.2), 1);
-       return { backgroundColor: `rgba(59, 130, 246, ${intensity})` }; // Blue
+       return { backgroundColor: `rgba(59, 130, 246, ${intensity})` };
     }
     if (viewMode === 'electronegativity') {
        const en = element.electronegativity || 0;
-       if (!en) return { backgroundColor: '#e5e7eb', color: '#000' }; // Gray if null
+       if (!en) return { backgroundColor: '#e5e7eb', color: '#000' };
        const intensity = Math.min(Math.max((en - 0.7) / 3.3, 0.2), 1);
-       return { backgroundColor: `rgba(168, 85, 247, ${intensity})` }; // Purple
+       return { backgroundColor: `rgba(168, 85, 247, ${intensity})` };
     }
     return {};
   };
@@ -102,7 +90,6 @@ export function PeriodicTable() {
         {periodicTableLayout.map((layout) => {
           const element = periodicTableData.find(e => e.number === layout.number);
           const isPlaced = placedElements.includes(layout.number);
-          const isTarget = currentElementToPlace?.number === layout.number;
           const baseClass = getCellStyle(element, isPlaced);
           const dynamicStyle = isPlaced ? getDynamicStyle(element) : {};
           
@@ -118,7 +105,7 @@ export function PeriodicTable() {
                 "hover:z-10",
                 baseClass,
                 isPlaced && "cursor-pointer hover:scale-110 shadow-sm",
-                isTarget && !isPlaced && "ring-2 ring-primary ring-offset-2 animate-pulse bg-primary/10"
+                !isPlaced && "hover:bg-white/60 dark:hover:bg-white/10"
               )}
               style={{
                 gridColumn: layout.group,
